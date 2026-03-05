@@ -1,47 +1,109 @@
 name: Code Review Agent
 
-# Define when this workflow will run
+# Trigger on PRs and pushes to main/master
 on:
   pull_request:
     types: [opened, synchronize, reopened]
     branches:
       - main
       - master
-  
-  # Allow manual triggering from the GitHub Actions UI
+
+  push:
+    branches:
+      - main
+      - master
+
+  # Allow manual triggering
   workflow_dispatch:
+
+# Permissions for PR comments, issues, and commit statuses
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  statuses: write
 
 jobs:
   code-review:
-    name: Run AI Code Review
+    name: Run Code Governance Review
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Check out the repository code
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # Important for git-based analysis
+          fetch-depth: 0
 
-      # Step 2: Set up Python environment
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: 'pip' # Speeds up dependency installation
+          cache: 'pip'
 
-      # Step 3: Install dependencies
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install -r requirements.txt
+          if [ -f "PR Review Bot/requirements.txt" ]; then
+            pip install -r "PR Review Bot/requirements.txt"
+          fi
 
-      # Step 4: Run the Code Reviewer
-      # We provide the GEMINI_API_KEY from GitHub Secrets
-      - name: Execute Code Review
+      - name: Execute Code Governance Review
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_WEBHOOK_SECRET: ${{ secrets.GITHUB_WEBHOOK_SECRET }}
+          ENABLE_PR_COMMENTS: "true"
+          ENABLE_INLINE_COMMENTS: "true"
+          ENABLE_PR_BLOCKING: "true"
+          BLOCK_ON_CRITICAL: "true"
+          BLOCK_THRESHOLD_SCORE: "1.0"
           PYTHONPATH: ${{ github.workspace }}
         run: |
-          echo "Starting Code Review..."
-          python run_local_test.py
+          echo "Starting Code Governance Review..."
+          python -c "
+          import os, json
+          from app.agents.review_agent import ReviewAgent
+          from app.core.github_commenter import GitHubCommenter
+          from app.core.github_client import GitHubClient
+          from app.config import ENABLE_PR_COMMENTS, ENABLE_INLINE_COMMENTS, ENABLE_PR_BLOCKING
+
+          # Get PR context from GitHub Actions environment
+          event_name = os.getenv('GITHUB_EVENT_NAME', '')
+          repo = os.getenv('GITHUB_REPOSITORY', '')
+
+          if event_name == 'pull_request':
+              with open(os.getenv('GITHUB_EVENT_PATH', ''), 'r') as f:
+                  event = json.load(f)
+              pr_number = event['pull_request']['number']
+              commit_sha = event['pull_request']['head']['sha']
+
+              gh = GitHubClient()
+              changed_files = gh.get_pr_diff_files(repo, pr_number)
+              supported = ('.py', '.js', '.ts', '.tsx', '.jsx')
+              files = [f for f in changed_files if f.endswith(supported)]
+
+              if files:
+                  abs_files = [os.path.join(os.getcwd(), f) for f in files if os.path.exists(f)]
+                  if abs_files:
+                      agent = ReviewAgent()
+                      results = agent.review_file_list(
+                          abs_files, repo.split('/')[-1], 'main',
+                          full_name=repo, pr_number=pr_number, repo_path=os.getcwd()
+                      )
+                      if results and ENABLE_PR_COMMENTS:
+                          commenter = GitHubCommenter()
+                          commenter.post_review_summary(repo, pr_number, results)
+                          if ENABLE_INLINE_COMMENTS and results.get('issues'):
+                              commenter.post_inline_comments(repo, pr_number, commit_sha, results['issues'])
+                          state = 'failure' if results.get('should_block') else 'success'
+                          desc = f\"{results.get('total_issues', 0)} issues, risk {results.get('severity_score', 0):.2f}\"
+                          commenter.set_commit_status(repo, commit_sha, state, desc)
+                      print(f'Review complete: {results.get(\"total_issues\", 0)} issues')
+                  else:
+                      print('No supported files found locally')
+              else:
+                  print('No supported files in PR diff')
+          else:
+              print(f'Skipping non-PR event: {event_name}')
+          "

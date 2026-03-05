@@ -1,0 +1,93 @@
+# Architecture Rules Configuration
+# Defines the base architectural structure that all code must follow.
+# Used by the ArchitectureChecker to validate PRs.
+
+version: "1.0"
+last_updated: "2026-03-03"
+
+# --- Directory Structure Rules ---
+# Defines where each component type must live
+directory_rules:
+  agents:
+    allowed_paths:
+      - "app/agents/"
+    description: "All agent classes must reside under app/agents/"
+  
+  core:
+    allowed_paths:
+      - "app/core/"
+    description: "Core business logic modules must reside under app/core/"
+  
+  schemas:
+    allowed_paths:
+      - "app/schemas/"
+    description: "All Pydantic schemas/models must reside under app/schemas/"
+  
+  api:
+    allowed_paths:
+      - "app/main.py"
+      - "app/routers/"
+    description: "API endpoints must be in main.py or app/routers/"
+
+# --- Import Boundary Rules ---
+# Defines which modules can import from which other modules
+import_rules:
+  # Agents can import from core, schemas, and config
+  agents:
+    can_import:
+      - "app.core"
+      - "app.config"
+      - "app.schemas"
+    cannot_import:
+      - "app.main"
+      - "app.scheduler"
+    
+  # Core modules should NOT import from agents or API layer
+  core:
+    can_import:
+      - "app.config"
+      - "app.core"
+      - "app.schemas"
+    cannot_import:
+      - "app.agents"
+      - "app.main"
+      - "app.scheduler"
+
+  # Scheduler can import from agents and core
+  scheduler:
+    can_import:
+      - "app.agents"
+      - "app.core"
+      - "app.config"
+      - "app.main"
+    cannot_import: []
+
+# --- Base Class Requirements ---
+# Components that must extend specific base classes
+inheritance_rules:
+  agents:
+    # Future: agents must extend BaseAgent
+    # base_class: "app.agents.base.BaseAgent"
+    naming_pattern: "*Agent"
+    
+  scanners:
+    naming_pattern: "*Scanner|*Analyzer|*Checker"
+
+# --- Forbidden Patterns ---
+# Code patterns that should never appear
+forbidden_patterns:
+  - pattern: "import *"
+    message: "Wildcard imports are forbidden. Use explicit imports."
+    severity: "MEDIUM"
+  
+  - pattern: "exec("
+    message: "exec() is forbidden for security reasons."
+    severity: "CRITICAL"
+  
+  - pattern: "eval("
+    message: "eval() is forbidden for security reasons."
+    severity: "CRITICAL"
+  
+  - pattern: "os.system("
+    message: "os.system() is forbidden. Use subprocess with shell=False."
+    severity: "HIGH"

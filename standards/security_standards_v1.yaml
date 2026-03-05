@@ -1,0 +1,69 @@
+# Security Standards v1.0
+# Defines security policies, forbidden patterns, and required security measures.
+
+version: "1.0"
+last_updated: "2026-03-03"
+
+# --- Authentication & Secrets ---
+secrets:
+  - rule: "No hardcoded credentials"
+    description: "API keys, passwords, tokens, and secrets must NEVER be hardcoded."
+    severity: "CRITICAL"
+  
+  - rule: "Use environment variables"
+    description: "All secrets must be loaded from environment variables via app.config."
+    severity: "HIGH"
+
+  - rule: "No secrets in version control"
+    description: ".env files must be in .gitignore. No credentials in committed code."
+    severity: "CRITICAL"
+
+# --- Input Validation ---
+input_validation:
+  - rule: "Parameterize all SQL queries"
+    description: "Never use string formatting in SQL queries. Use parameterized/prepared statements."
+    severity: "CRITICAL"
+
+  - rule: "Validate webhook payloads"
+    description: "All incoming webhook payloads must be validated against schemas."
+    severity: "HIGH"
+
+  - rule: "Sanitize user input"
+    description: "All user-provided input must be sanitized before use in templates or outputs."
+    severity: "HIGH"
+
+# --- Dependency Security ---
+dependencies:
+  - rule: "Pin dependency versions"
+    description: "All dependencies must be pinned to specific versions."
+    severity: "MEDIUM"
+
+  - rule: "No known vulnerable packages"
+    description: "Dependencies with known CVEs must be updated immediately."
+    severity: "CRITICAL"
+
+  - rule: "Review new dependencies"
+    description: "New dependencies must be reviewed for security before adoption."
+    severity: "HIGH"
+
+# --- Forbidden Patterns ---
+forbidden:
+  - pattern: "eval("
+    reason: "eval() allows arbitrary code execution"
+    severity: "CRITICAL"
+  
+  - pattern: "exec("
+    reason: "exec() allows arbitrary code execution"
+    severity: "CRITICAL"
+
+  - pattern: "pickle.loads("
+    reason: "pickle.loads() can execute arbitrary code from untrusted data"
+    severity: "CRITICAL"
+
+  - pattern: "shell=True"
+    reason: "shell=True in subprocess enables command injection"
+    severity: "HIGH"
+
+  - pattern: "__import__("
+    reason: "Dynamic imports can be used for code injection"
+    severity: "HIGH"

@@ -1,0 +1,46 @@
+# Approved Internal Libraries Registry
+# Maps common functionality to approved internal components.
+# The ReuseChecker will flag code that duplicates these.
+
+version: "1.0"
+last_updated: "2026-03-03"
+
+approved_components:
+  # --- HTTP / API Clients ---
+  http_client:
+    module: "app.core.github_client"
+    description: "Use GitHubClient for all GitHub API interactions"
+    patterns_to_detect:
+      - "requests.get"
+      - "requests.post"
+      - "urllib.request"
+    suggestion: "Use the approved GitHubClient from app.core.github_client for GitHub API calls."
+
+  # --- Notifications ---
+  notification:
+    module: "app.core.github_commenter"
+    description: "Use GitHubCommenter for posting PR feedback"
+    patterns_to_detect:
+      - "smtplib.SMTP"
+      - "sendmail"
+    suggestion: "Use GitHubCommenter for PR notifications. Email notifier is legacy."
+
+  # --- Static Analysis ---
+  static_analysis:
+    module: "app.core.static_runner"
+    description: "Use StaticAnalyzer for all linting and security scans"
+    patterns_to_detect:
+      - "subprocess.run.*flake8"
+      - "subprocess.run.*bandit"
+    suggestion: "Use StaticAnalyzer from app.core.static_runner instead of raw subprocess calls."
+
+  # --- Configuration ---
+  config:
+    module: "app.config"
+    description: "All env vars must be accessed through app.config"
+    patterns_to_detect:
+      - "os.getenv"
+      - "os.environ"
+    suggestion: "Access configuration through app.config module, not raw os.getenv()."
+    exclude_files:
+      - "app/config.py"

@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+PyGithub
+httpx
+python-dotenv
+pydantic
+google-generativeai
+google-genai
+flake8
+flake8-json
+bandit
+pyyaml
+pip-audit
+pytest

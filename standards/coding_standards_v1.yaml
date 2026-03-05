@@ -1,0 +1,49 @@
+# Coding Standards v1.0
+# Defines naming conventions, complexity limits, and documentation requirements.
+
+version: "1.0"
+last_updated: "2026-03-03"
+
+# --- Naming Conventions ---
+naming:
+  classes:
+    pattern: "PascalCase"
+    description: "All class names must use PascalCase"
+  
+  functions:
+    pattern: "snake_case"
+    description: "All function names must use snake_case"
+  
+  constants:
+    pattern: "UPPER_SNAKE_CASE"
+    description: "Module-level constants must use UPPER_SNAKE_CASE"
+
+  files:
+    pattern: "snake_case"
+    description: "All Python file names must use snake_case"
+
+# --- Complexity Limits ---
+complexity:
+  max_function_length: 50
+  max_file_length: 500
+  max_cyclomatic_complexity: 10
+  max_parameters: 6
+
+# --- Documentation Requirements ---
+documentation:
+  require_module_docstring: true
+  require_class_docstring: true
+  require_public_function_docstring: true
+  require_type_hints: true
+
+# --- Error Handling ---
+error_handling:
+  forbid_bare_except: true
+  require_specific_exceptions: true
+  forbid_pass_in_except: true
+
+# --- Import Rules ---
+imports:
+  forbid_wildcard_imports: true
+  require_absolute_imports: true
+  group_stdlib_first: true

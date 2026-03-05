@@ -14,7 +14,7 @@ GITHUB_WEBHOOK_SECRET = os.getenv("GITHUB_WEBHOOK_SECRET")
 # --- Team & Repositories ---
 # e.g. "ankurkrr:ankurkrr/code_reviewer,testuser:org/test-repo"
 _team_repos_str = os.getenv("TEAM_REPOS", "")
-TEAM_REPOS = [repo.strip() for repo in _team_repos_str.split(",")] if _team_repos_str else []
+TEAM_REPOS = [repo.strip() for repo in _team_repos_str.split(",")]if _team_repos_str else []
 
 # --- Email Notifications (SMTP) ---
 EMAIL_SENDER = os.getenv("EMAIL_SENDER")
@@ -27,3 +27,16 @@ SMTP_PORT = int(os.getenv("SMTP_PORT", 587))
 # --- Scheduler Configuration ---
 COMMIT_CHECK_HOUR = int(os.getenv("COMMIT_CHECK_HOUR", 21))
 COMMIT_CHECK_MINUTE = int(os.getenv("COMMIT_CHECK_MINUTE", 0))
+
+# --- GitHub PR Review Settings ---
+ENABLE_PR_COMMENTS = os.getenv("ENABLE_PR_COMMENTS", "true").lower() == "true"
+ENABLE_INLINE_COMMENTS = os.getenv("ENABLE_INLINE_COMMENTS", "true").lower() == "true"
+ENABLE_PR_BLOCKING = os.getenv("ENABLE_PR_BLOCKING", "false").lower() == "true"
+
+# --- Severity & Blocking Thresholds ---
+BLOCK_ON_CRITICAL = os.getenv("BLOCK_ON_CRITICAL", "true").lower() == "true"
+BLOCK_THRESHOLD_SCORE = float(os.getenv("BLOCK_THRESHOLD_SCORE", "1.0"))
+
+# --- Logging ---
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+

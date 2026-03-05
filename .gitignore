@@ -64,3 +64,6 @@ git_status.txt
 # Gemini / Agent
 # ========================
 .gemini/
+
+
+.docs

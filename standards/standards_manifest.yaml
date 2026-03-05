@@ -1,0 +1,31 @@
+# Standards Manifest
+# Tracks versions and metadata of all governance standards.
+
+version: "1.0"
+last_updated: "2026-03-03"
+refresh_cycle: "weekly"
+
+standards:
+  coding:
+    file: "coding_standards_v1.yaml"
+    version: "1.0"
+    description: "Naming conventions, complexity limits, documentation requirements"
+    status: "active"
+  
+  security:
+    file: "security_standards_v1.yaml"
+    version: "1.0"
+    description: "Security policies, forbidden patterns, credential management"
+    status: "active"
+  
+  architecture:
+    file: "architecture_rules.yaml"
+    version: "1.0"
+    description: "Import boundaries, directory structure, forbidden code patterns"
+    status: "active"
+  
+  approved_libraries:
+    file: "approved_libraries.yaml"
+    version: "1.0"
+    description: "Registry of approved internal components for reuse enforcement"
+    status: "active"
