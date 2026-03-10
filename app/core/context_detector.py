@@ -8,6 +8,7 @@ import os
 import re
 import logging
 from typing import Optional
+from app.core.rule_engine import RuleEngine
 
 logger = logging.getLogger(__name__)
 
@@ -87,36 +88,8 @@ class ContextDetector:
     def get_applicable_rules(self, component_type: str) -> dict:
         """
         Returns metadata about which rule sets apply to a given component type.
-        This is used by the ReviewAgent to adjust scanning behavior.
+        This is used by the ReviewAgent to adjust scanning behavior based on
+        centralized organizational standards.
         """
-        rule_config = {
-            AGENT: {
-                "enforce_architecture": True,
-                "enforce_reuse": True,
-                "run_security_scan": True,
-                "run_llm_review": True,
-                "strict_import_boundaries": True,
-            },
-            MICROSERVICE: {
-                "enforce_architecture": True,
-                "enforce_reuse": True,
-                "run_security_scan": True,
-                "run_llm_review": True,
-                "strict_import_boundaries": True,
-            },
-            INTEGRATION: {
-                "enforce_architecture": True,
-                "enforce_reuse": False,  # Integrations may need raw HTTP
-                "run_security_scan": True,
-                "run_llm_review": True,
-                "strict_import_boundaries": False,
-            },
-            APP_MODULE: {
-                "enforce_architecture": True,
-                "enforce_reuse": True,
-                "run_security_scan": True,
-                "run_llm_review": True,
-                "strict_import_boundaries": True,
-            },
-        }
-        return rule_config.get(component_type, rule_config[APP_MODULE])
+        engine = RuleEngine()
+        return engine.get_rules_for_component(component_type)

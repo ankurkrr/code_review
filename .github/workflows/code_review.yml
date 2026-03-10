@@ -44,9 +44,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          if [ -f "PR Review Bot/requirements.txt" ]; then
-            pip install -r "PR Review Bot/requirements.txt"
-          fi
 
       - name: Execute Code Governance Review
         env:

@@ -1,0 +1,1 @@
+{"event_type": "scan", "timestamp": "2026-03-05T17:11:52.371004+00:00", "repo_name": "test_pr_REPO", "branch": "test", "pr_number": 1, "commit_sha": null, "total_files": 2, "total_issues": 26, "severity_score": 19.75, "should_block": true, "findings_summary": {"CRITICAL": 6, "HIGH": 3, "MEDIUM": 7, "LOW": 10}}

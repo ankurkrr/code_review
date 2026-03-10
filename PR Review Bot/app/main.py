@@ -50,16 +50,16 @@ async def webhook(
     """
     payload_body = await request.body()
 
-    # Signature verification
-    if GITHUB_WEBHOOK_SECRET and not verify_signature(payload_body, x_hub_signature_256):
-        logger.warning("Invalid webhook signature received.")
-        raise HTTPException(status_code=401, detail="Invalid signature")
-
     payload = await request.json()
 
-    # Handle GitHub ping event
+    # Fast-path for GitHub ping event
     if "zen" in payload:
         return {"status": "ok", "message": "Pong!", "zen": payload.get("zen")}
+
+    # Signature verification
+    if GITHUB_WEBHOOK_SECRET and not verify_signature(payload_body, x_hub_signature_256):
+        logger.warning(f"Invalid webhook signature received. Expected via secret, got: {x_hub_signature_256}")
+        raise HTTPException(status_code=401, detail="Invalid signature")
 
     # We only care about pull_request events
     if "pull_request" not in payload:

@@ -58,7 +58,12 @@ class SCAScanner:
             if result.stdout.strip():
                 try:
                     data = json.loads(result.stdout)
-                    dependencies = data.get("dependencies", [])
+                    if isinstance(data, dict):
+                        dependencies = data.get("dependencies", [])
+                    elif isinstance(data, list):
+                        dependencies = data
+                    else:
+                        dependencies = []
 
                     for dep in dependencies:
                         vulns = dep.get("vulns", [])
